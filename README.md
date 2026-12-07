@@ -1,0 +1,35 @@
+# Village in the Shade — Canopy Mods
+
+A collection of C++ and declarative Canopy mods for *Village in the Shade* (v1.32, Build `0x6AFE5774`).
+
+## Included Mods
+- **UnifiedSharedChest (v1.2.0)**: Unifies all shared chests across every scene, adds a craftable home Shared Chest with custom icon & cyan-white skin, and expands capacity up to 3 pages (90 slots) with shop upgrades and a "Free Upgrade" toggle.
+- **ExtraBackpack (v1.3.3)**: Expands the player backpack with multi-page switching, upper/lower pane focus decoupling in chest UIs, `Present1` support, and the `ExtraBackpack_RegisterBridge` multi-mod hook bridge.
+- **FarmlandKeeper**: Keeps farmland watered/preserved according to mod settings.
+- **MineStairsMarker**: Marks mine stairs for easier navigation.
+- **StandaloneQuickSave**: Adds standalone quick save / quick load support.
+- **EarlyQuarryShortcut**: Unlocks the quarry shortcut earlier.
+- **BubbleCanopy**: Bubble Canopy utility mod.
+
+## Repository Structure
+- `src/` — Mod source code (`CMakeLists.txt`, C++ sources, `canopy.ini`, textures).
+- `releases/` — Ready-to-install release ZIP packages and bilingual Nexus/README docs.
+
+---
+
+# ほの暮しの庭 / Village in the Shade — Canopy 模组集合
+
+适用于《ほの暮しの庭 / Village in the Shade》（v1.32, Build `0x6AFE5774`）的 Canopy C++ 与声明式模组集合。
+
+## 收录模组
+- **UnifiedSharedChest（全场景共享箱互通 v1.2.0）**：打通全场景共享箱存储，新增可制作的家园共享箱（配套绿白图标与箱体贴图），支持最高 3 页（90 格）扩容、商店扩容卷自动生效与「免费升级」开关。
+- **ExtraBackpack（更多背包 v1.3.3）**：扩展玩家背包页数，支持箱子界面上下栏焦点解耦、`Present1` 覆盖层兼容以及 `ExtraBackpack_RegisterBridge` 多模组 Hook 桥接。
+- **FarmlandKeeper**：农田状态保持模组。
+- **MineStairsMarker**：矿洞楼梯标记模组。
+- **StandaloneQuickSave**：独立快速存档/读档模组。
+- **EarlyQuarryShortcut**：提前开启采石场捷径。
+- **BubbleCanopy**：Bubble Canopy 功能模组。
+
+## 目录结构
+- `src/` — 各模组最新源码（`CMakeLists.txt`、C++ 源码、`canopy.ini`、贴图资源）。
+- `releases/` — 可直接解压使用的最新版发布包（`.zip`）与双语发布说明。

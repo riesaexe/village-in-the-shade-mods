@@ -1,0 +1,7 @@
+{
+  "name": "FarmlandKeeper",
+  "version": "1.0.0",
+  "author": "Bubble",
+  "description": "Prevents empty tilled soil from reverting overnight and prevents weeds from spawning on farmland.",
+  "entry": "FarmlandKeeper.dll"
+}
