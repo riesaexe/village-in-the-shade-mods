@@ -10,6 +10,7 @@ A collection of C++ and declarative Canopy mods for *Village in the Shade* (v1.3
 - **StandaloneQuickSave (v1.0.1)** — [Download ZIP](https://github.com/riesaexe/village-in-the-shade-mods/raw/main/releases/StandaloneQuickSave/StandaloneQuickSave-v1.0.1.zip): Adds standalone quick save / quick load support.
 - **EarlyQuarryShortcut** — [View Files](releases/EarlyQuarryShortcut/): Unlocks the quarry shortcut earlier.
 - **BubbleCanopy (v1.32)** — [Download ZIP](https://github.com/riesaexe/village-in-the-shade-mods/raw/main/releases/BubbleCanopy/BubbleCanopy-v1.32.zip): Bubble Canopy utility mod.
+- **Fishing QTE Assist (v1.2.0)** — [Download ZIP](https://github.com/riesaexe/village-in-the-shade-mods/raw/main/releases/FishingQteAssist/Fishing-QTE-Assist-1.2.0.zip): Automatic fishing QTE, optional auto reel on bite, auto recast with a 30-second no-bite retry, and a new No Trash Catches toggle (all off by default). [Changelog](releases/FishingQteAssist/Nexus-Changelog-1.2.0.md)
 
 ## Repository Structure
 - `src/` — Mod source code (`CMakeLists.txt`, C++ sources, `canopy.ini`, textures).
@@ -29,6 +30,7 @@ A collection of C++ and declarative Canopy mods for *Village in the Shade* (v1.3
 - **StandaloneQuickSave (v1.0.1)** — [点击下载 ZIP](https://github.com/riesaexe/village-in-the-shade-mods/raw/main/releases/StandaloneQuickSave/StandaloneQuickSave-v1.0.1.zip)：独立快速存档/读档模组。
 - **EarlyQuarryShortcut** — [查看目录](releases/EarlyQuarryShortcut/)：提前开启采石场捷径。
 - **BubbleCanopy (v1.32)** — [点击下载 ZIP](https://github.com/riesaexe/village-in-the-shade-mods/raw/main/releases/BubbleCanopy/BubbleCanopy-v1.32.zip)：Bubble Canopy 功能模组。
+- **Fishing QTE Assist（自动钓鱼 QTE v1.2.0）** — [点击下载 ZIP](https://github.com/riesaexe/village-in-the-shade-mods/raw/main/releases/FishingQteAssist/Fishing-QTE-Assist-1.2.0.zip)：自动完成钓鱼 QTE，可选咬钩自动收竿、钓获后自动续抛（含 30 秒无咬钩重试），新增「不钓起垃圾（只钓鱼）」开关，全部默认关闭。[更新日志](releases/FishingQteAssist/Nexus-Changelog-1.2.0.md)
 
 ## 目录结构
 - `src/` — 各模组最新源码（`CMakeLists.txt`、C++ 源码、`canopy.ini`、贴图资源）。
