@@ -106,6 +106,14 @@ using HudSelectSlotFn = void(__fastcall*)(void* hud, int32_t newSlotIndex);
 using HudRefreshAllFn = void(__fastcall*)(void* hud, bool force);
 using HudScrollFn = void(__fastcall*)(void* hud);
 using AddInventoryItemFn = int32_t(__fastcall*)(uint8_t* saveData, uint8_t** status, uint32_t* slot, uint8_t dryRun);
+using CanCookOrCraftFn = bool(__fastcall*)(void* self, uint64_t recipeId);
+using RemoveInventoryItemFn = bool(__fastcall*)(uint8_t* saveData, void* outList, uint32_t arg3, uint8_t arg4, int32_t count, int32_t arg6, void* arg7, void* arg8);
+using GetItemCountByIdFn = int32_t(__fastcall*)(uint8_t* saveData, uint64_t itemId, void* extraStorageList);
+using GetItemCountByTagFn = int32_t(__fastcall*)(uint8_t* saveData, uint64_t tagBit, void* extraStorageList);
+using CanAddInventoryItemFn = bool(__fastcall*)(uint8_t* saveData, uint64_t itemId, int32_t count);
+using FindItemByCategoryFn = uint8_t**(__fastcall*)(uint8_t* saveData, uint8_t** outPtr, uint64_t category);
+using FindToolByTypeFn = uint8_t**(__fastcall*)(uint8_t* saveData, uint8_t** outPtr, uint32_t toolType);
+using BundleUpdateSelectableFn = bool(__fastcall*)(void* self, uint8_t** targetItemPtr, bool resetOthers);
 
 const CanopyApi* g_Api = nullptr;
 
@@ -151,6 +159,19 @@ HudRefreshAllFn g_OrigHudRefreshAll = nullptr;
 HudScrollFn g_OrigHudScrollDown = nullptr;
 HudScrollFn g_OrigHudScrollUp = nullptr;
 AddInventoryItemFn g_OrigAddInventoryItem = nullptr;
+CanCookOrCraftFn g_OrigCanCook = nullptr;
+CanCookOrCraftFn g_OrigCanCraftTable = nullptr;
+RemoveInventoryItemFn g_OrigRemoveInventoryItem = nullptr;
+GetItemCountByIdFn g_OrigGetItemCountById = nullptr;
+GetItemCountByTagFn g_OrigGetItemCountByTag = nullptr;
+CanAddInventoryItemFn g_OrigCanAddInventoryItem = nullptr;
+FindItemByCategoryFn g_OrigFindItemByCategory = nullptr;
+FindToolByTypeFn g_OrigFindToolByType = nullptr;
+BundleUpdateSelectableFn g_OrigBundleUpdateSelectable = nullptr;
+bool g_InCrossPageCheck = false;
+bool g_ActiveBundleHasFilter = false;
+uint64_t g_ActiveBundleTargetId = 0;
+int32_t g_ActiveBundleTargetRank = 0;
 bool g_HudFlippedByScroll = false;
 
 uint8_t* g_ActiveMainMenu = nullptr;
@@ -193,6 +214,9 @@ void ClearActiveInventoryUI() {
     g_PrevFrameCursorSlot = -1;
     g_PendingRestoreHeldIcon = false;
     g_UnfocusedThisFrame = false;
+    g_ActiveBundleHasFilter = false;
+    g_ActiveBundleTargetId = 0;
+    g_ActiveBundleTargetRank = 0;
 }
 
 using XInputGetStateFn = DWORD(WINAPI*)(DWORD, XINPUT_STATE*);
@@ -490,6 +514,19 @@ bool SwapInventoryWithHidden(uint8_t* saveData, bool forceSaveData = false) {
                     *slotItem = newItem;
                     g_HiddenSlots[i] = oldItem;
                     WriteAt<int32_t>(entry, kSlotEntryChangeTypeOffset, (newItem != nullptr) ? 1 : 2);
+                    WriteAt<uint8_t>(entry, kSlotEntryDirtyOffset, 1);
+                    anyChanged = true;
+                }
+                if (g_ActiveBundleHasFilter) {
+                    bool selectable = false;
+                    if (newItem != nullptr) {
+                        uint8_t* dataHolder = ReadAt<uint8_t*>(newItem, kItemStatusData);
+                        uint8_t* rec = dataHolder ? ReadAt<uint8_t*>(dataHolder, 0) : nullptr;
+                        selectable = (rec &&
+                                      ReadAt<uint64_t>(rec, kItemRecordId) == g_ActiveBundleTargetId &&
+                                      ReadAt<int32_t>(newItem, kItemStatusRank) >= g_ActiveBundleTargetRank);
+                    }
+                    WriteAt<uint8_t>(entry, 0x08, selectable ? 1 : 0);
                     WriteAt<uint8_t>(entry, kSlotEntryDirtyOffset, 1);
                     anyChanged = true;
                 }
@@ -850,17 +887,22 @@ bool IsRowNonEmpty(uint8_t* saveData, int32_t globalRow) {
     return false;
 }
 
-int32_t __fastcall Detour_AddInventoryItem(uint8_t* saveData, uint8_t** status, uint32_t* slot, uint8_t dryRun) {
-    int32_t remainder = g_OrigAddInventoryItem ? g_OrigAddInventoryItem(saveData, status, slot, dryRun) : 0;
-    if (remainder <= 0 || !saveData || !status || !*status || g_ActiveMainMenu != nullptr || GetExtraUnlockLevel(saveData) <= 0) {
-        return remainder;
-    }
+void SwapSaveDataWithHiddenRaw(uint8_t* saveData) {
+    if (!saveData) return;
     for (int32_t i = 0; i < kInventorySlots; ++i) {
         uint8_t** s = InventorySlot(saveData, i);
         uint8_t* tmp = *s;
         *s = g_HiddenSlots[i];
         g_HiddenSlots[i] = tmp;
     }
+}
+
+int32_t __fastcall Detour_AddInventoryItem(uint8_t* saveData, uint8_t** status, uint32_t* slot, uint8_t dryRun) {
+    int32_t remainder = g_OrigAddInventoryItem ? g_OrigAddInventoryItem(saveData, status, slot, dryRun) : 0;
+    if (remainder <= 0 || !saveData || !status || !*status || g_ActiveMainMenu != nullptr || GetExtraUnlockLevel(saveData) <= 0) {
+        return remainder;
+    }
+    SwapSaveDataWithHiddenRaw(saveData);
     const int32_t origCount = ReadAt<int32_t>(*status, kItemStatusCount);
     if (dryRun == 0 && remainder < origCount) {
         WriteAt<int32_t>(*status, kItemStatusCount, remainder);
@@ -870,13 +912,139 @@ int32_t __fastcall Detour_AddInventoryItem(uint8_t* saveData, uint8_t** status, 
     if (dryRun == 0 && remainder < origCount && *status) {
         WriteAt<int32_t>(*status, kItemStatusCount, origCount);
     }
-    for (int32_t i = 0; i < kInventorySlots; ++i) {
-        uint8_t** s = InventorySlot(saveData, i);
-        uint8_t* tmp = *s;
-        *s = g_HiddenSlots[i];
-        g_HiddenSlots[i] = tmp;
-    }
+    SwapSaveDataWithHiddenRaw(saveData);
     return rem2;
+}
+
+bool __fastcall Detour_CanCook(void* self, uint64_t recipeId) {
+    bool ok = g_OrigCanCook ? g_OrigCanCook(self, recipeId) : false;
+    if (ok || g_InCrossPageCheck) return ok;
+    uint8_t* live = LiveSaveData();
+    if (!live || GetExtraUnlockLevel(live) <= 0) return false;
+    g_InCrossPageCheck = true;
+    SwapSaveDataWithHiddenRaw(live);
+    ok = g_OrigCanCook(self, recipeId);
+    SwapSaveDataWithHiddenRaw(live);
+    g_InCrossPageCheck = false;
+    return ok;
+}
+
+bool __fastcall Detour_CanCraftTable(void* self, uint64_t recipeId) {
+    bool ok = g_OrigCanCraftTable ? g_OrigCanCraftTable(self, recipeId) : false;
+    if (ok || g_InCrossPageCheck) return ok;
+    uint8_t* live = LiveSaveData();
+    if (!live || GetExtraUnlockLevel(live) <= 0) return false;
+    g_InCrossPageCheck = true;
+    SwapSaveDataWithHiddenRaw(live);
+    ok = g_OrigCanCraftTable(self, recipeId);
+    SwapSaveDataWithHiddenRaw(live);
+    g_InCrossPageCheck = false;
+    return ok;
+}
+
+bool __fastcall Detour_RemoveInventoryItem(uint8_t* saveData, void* outList, uint32_t arg3, uint8_t arg4, int32_t count, int32_t arg6, void* arg7, void* arg8) {
+    bool ok = g_OrigRemoveInventoryItem ? g_OrigRemoveInventoryItem(saveData, outList, arg3, arg4, count, arg6, arg7, arg8) : false;
+    if (ok || g_InCrossPageCheck || !saveData || g_ActiveMainMenu != nullptr || GetExtraUnlockLevel(saveData) <= 0) {
+        return ok;
+    }
+    g_InCrossPageCheck = true;
+    SwapSaveDataWithHiddenRaw(saveData);
+    ok = g_OrigRemoveInventoryItem(saveData, outList, arg3, arg4, count, arg6, arg7, arg8);
+    SwapSaveDataWithHiddenRaw(saveData);
+    g_InCrossPageCheck = false;
+    return ok;
+}
+
+int32_t __fastcall Detour_GetItemCountById(uint8_t* saveData, uint64_t itemId, void* extraStorageList) {
+    int32_t total = g_OrigGetItemCountById ? g_OrigGetItemCountById(saveData, itemId, extraStorageList) : 0;
+    if (!saveData || GetExtraUnlockLevel(saveData) <= 0) return total;
+    for (int32_t i = 0; i < kInventorySlots; ++i) {
+        uint8_t* item = g_HiddenSlots[i];
+        if (!item) continue;
+        uint8_t* dataHolder = ReadAt<uint8_t*>(item, kItemStatusData);
+        uint8_t* rec = dataHolder ? ReadAt<uint8_t*>(dataHolder, 0) : nullptr;
+        if (rec && ReadAt<uint64_t>(rec, kItemRecordId) == itemId) {
+            total += ReadAt<int32_t>(item, kItemStatusCount);
+        }
+    }
+    return total;
+}
+
+int32_t __fastcall Detour_GetItemCountByTag(uint8_t* saveData, uint64_t tagBit, void* extraStorageList) {
+    int32_t total = g_OrigGetItemCountByTag ? g_OrigGetItemCountByTag(saveData, tagBit, extraStorageList) : 0;
+    if (!saveData || GetExtraUnlockLevel(saveData) <= 0) return total;
+    const int64_t wordIdx = static_cast<int64_t>(static_cast<int32_t>(tagBit)) >> 6;
+    const uint64_t mask = 1ULL << (tagBit & 63U);
+    for (int32_t i = 0; i < kInventorySlots; ++i) {
+        uint8_t* item = g_HiddenSlots[i];
+        if (item && (ReadAt<uint64_t>(item, 0x248 + static_cast<size_t>(wordIdx) * 8) & mask) != 0) {
+            total += ReadAt<int32_t>(item, kItemStatusCount);
+        }
+    }
+    return total;
+}
+
+bool __fastcall Detour_CanAddInventoryItem(uint8_t* saveData, uint64_t itemId, int32_t count) {
+    bool ok = g_OrigCanAddInventoryItem ? g_OrigCanAddInventoryItem(saveData, itemId, count) : false;
+    if (ok || g_InCrossPageCheck || !saveData || GetExtraUnlockLevel(saveData) <= 0) {
+        return ok;
+    }
+    g_InCrossPageCheck = true;
+    SwapSaveDataWithHiddenRaw(saveData);
+    ok = g_OrigCanAddInventoryItem(saveData, itemId, count);
+    SwapSaveDataWithHiddenRaw(saveData);
+    g_InCrossPageCheck = false;
+    return ok;
+}
+
+uint8_t** __fastcall Detour_FindItemByCategory(uint8_t* saveData, uint8_t** outPtr, uint64_t category) {
+    uint8_t** ret = g_OrigFindItemByCategory ? g_OrigFindItemByCategory(saveData, outPtr, category) : outPtr;
+    if (outPtr && *outPtr == nullptr && saveData && GetExtraUnlockLevel(saveData) > 0) {
+        for (int32_t i = 0; i < kInventorySlots; ++i) {
+            uint8_t* item = g_HiddenSlots[i];
+            if (!item) continue;
+            uint8_t* dataHolder = ReadAt<uint8_t*>(item, kItemStatusData);
+            uint8_t* rec = dataHolder ? ReadAt<uint8_t*>(dataHolder, 0) : nullptr;
+            if (rec && ReadAt<uint64_t>(rec, 0x230) == category) {
+                InterlockedIncrement(reinterpret_cast<volatile LONG*>(item + 8));
+                *outPtr = item;
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
+uint8_t** __fastcall Detour_FindToolByType(uint8_t* saveData, uint8_t** outPtr, uint32_t toolType) {
+    uint8_t** ret = g_OrigFindToolByType ? g_OrigFindToolByType(saveData, outPtr, toolType) : outPtr;
+    if (outPtr && *outPtr == nullptr && saveData && GetExtraUnlockLevel(saveData) > 0) {
+        for (int32_t i = 0; i < kInventorySlots; ++i) {
+            uint8_t* item = g_HiddenSlots[i];
+            if (!item) continue;
+            uint8_t* dataHolder = ReadAt<uint8_t*>(item, kItemStatusData);
+            uint8_t* rec = dataHolder ? ReadAt<uint8_t*>(dataHolder, 0) : nullptr;
+            if (rec && ReadAt<uint64_t>(rec, 0x230) == 0x438ULL && ReadAt<uint32_t>(rec, 0x238) == toolType) {
+                InterlockedIncrement(reinterpret_cast<volatile LONG*>(item + 8));
+                *outPtr = item;
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
+bool __fastcall Detour_BundleUpdateSelectable(void* self, uint8_t** targetItemPtr, bool resetOthers) {
+    const bool ok = g_OrigBundleUpdateSelectable ? g_OrigBundleUpdateSelectable(self, targetItemPtr, resetOthers) : false;
+    if (targetItemPtr && *targetItemPtr) {
+        uint8_t* dataHolder = ReadAt<uint8_t*>(*targetItemPtr, kItemStatusData);
+        uint8_t* rec = dataHolder ? ReadAt<uint8_t*>(dataHolder, 0) : nullptr;
+        if (rec) {
+            g_ActiveBundleHasFilter = true;
+            g_ActiveBundleTargetId = ReadAt<uint64_t>(rec, kItemRecordId);
+            g_ActiveBundleTargetRank = ReadAt<int32_t>(*targetItemPtr, kItemStatusRank);
+        }
+    }
+    return ok;
 }
 
 void PrepareHudScrollTarget(void* hud, int32_t dir) {
@@ -998,16 +1166,15 @@ void* __fastcall Detour_GenericInvInit(void* ui, void* layout, void* vec, void* 
                 if (total == 10 || total == 20 || total == 30) {
                     uint8_t* live = LiveSaveData();
                     if (live) {
-                        bool matchesPlayerInv = true;
+                        size_t mismatches = 0;
                         for (size_t i = 0; i < total; ++i) {
                             uint8_t* entryItem = *reinterpret_cast<uint8_t**>(begin + i * kSlotEntrySize);
                             uint8_t* saveItem = *InventorySlot(live, static_cast<int32_t>(i));
                             if (entryItem != saveItem) {
-                                matchesPlayerInv = false;
-                                break;
+                                ++mismatches;
                             }
                         }
-                        if (matchesPlayerInv) {
+                        if (mismatches == 0) {
                             g_ActiveMainMenu = nullptr;
                             g_ActiveInvUI = ui;
                             g_ActiveInvLayout = layout;
@@ -1040,7 +1207,7 @@ void* __fastcall Detour_GenericInvInit(void* ui, void* layout, void* vec, void* 
                                 }
                             }
                             g_ActiveInvIsContainer = true;
-                            g_ContainerFocusInPlayerInv = false;
+                            g_ContainerFocusInPlayerInv = (g_ActiveContainerUpperUI == nullptr);
                             g_CurrentCursorSlot = -1;
                             g_PrevFrameCursorSlot = -1;
                             g_PendingRestoreHeldIcon = false;
@@ -1049,6 +1216,11 @@ void* __fastcall Detour_GenericInvInit(void* ui, void* layout, void* vec, void* 
                             }
                         } else {
                             g_ActiveContainerUpperUI = ui;
+                            if (g_Api) {
+                                char msg[160];
+                                std::snprintf(msg, sizeof(msg), "GenericInvInit non-matching 10/20/30 panel: total=%zu mismatches=%zu ui=%p", total, mismatches, ui);
+                                g_Api->Log(g_Mod, msg);
+                            }
                         }
                     }
                 }
@@ -1631,6 +1803,35 @@ CANOPY_MOD_EXPORT bool CanopyModInit(const CanopyApi* api) {
     if (addInvAddr &&
         api->CreateHook(g_Mod, reinterpret_cast<void*>(addInvAddr), reinterpret_cast<void*>(&Detour_AddInventoryItem), reinterpret_cast<void**>(&g_OrigAddInventoryItem))) {
         api->Log(g_Mod, "AddInventoryItem page-overflow hook installed.");
+    }
+
+    const uintptr_t baseAddr = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x386720ULL), reinterpret_cast<void*>(&Detour_CanCook), reinterpret_cast<void**>(&g_OrigCanCook))) {
+        api->Log(g_Mod, "Cooking cross-page check hook installed.");
+    }
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x38CB60ULL), reinterpret_cast<void*>(&Detour_CanCraftTable), reinterpret_cast<void**>(&g_OrigCanCraftTable))) {
+        api->Log(g_Mod, "CraftTable cross-page check hook installed.");
+    }
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157360ULL), reinterpret_cast<void*>(&Detour_RemoveInventoryItem), reinterpret_cast<void**>(&g_OrigRemoveInventoryItem))) {
+        api->Log(g_Mod, "RemoveInventoryItem cross-page hook installed.");
+    }
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157B20ULL), reinterpret_cast<void*>(&Detour_GetItemCountById), reinterpret_cast<void**>(&g_OrigGetItemCountById))) {
+        api->Log(g_Mod, "GetItemCountById cross-page hook installed.");
+    }
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157C50ULL), reinterpret_cast<void*>(&Detour_GetItemCountByTag), reinterpret_cast<void**>(&g_OrigGetItemCountByTag))) {
+        api->Log(g_Mod, "GetItemCountByTag cross-page hook installed.");
+    }
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x158060ULL), reinterpret_cast<void*>(&Detour_CanAddInventoryItem), reinterpret_cast<void**>(&g_OrigCanAddInventoryItem))) {
+        api->Log(g_Mod, "CanAddInventoryItem cross-page hook installed.");
+    }
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157970ULL), reinterpret_cast<void*>(&Detour_FindItemByCategory), reinterpret_cast<void**>(&g_OrigFindItemByCategory))) {
+        api->Log(g_Mod, "FindItemByCategory cross-page hook installed.");
+    }
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157F60ULL), reinterpret_cast<void*>(&Detour_FindToolByType), reinterpret_cast<void**>(&g_OrigFindToolByType))) {
+        api->Log(g_Mod, "FindToolByType cross-page hook installed.");
+    }
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x3583D0ULL), reinterpret_cast<void*>(&Detour_BundleUpdateSelectable), reinterpret_cast<void**>(&g_OrigBundleUpdateSelectable))) {
+        api->Log(g_Mod, "BundleUpdateSelectable hook installed.");
     }
 
     InitXInput();
