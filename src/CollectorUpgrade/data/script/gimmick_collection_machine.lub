@@ -1,0 +1,124 @@
+local module = {}
+
+module.MODULE_NAME = "gimmick_collection_machine"
+module.SEQ_NORMAL = 110
+module.SEQ_COLLECTED = 130
+
+local function get_mod()
+  if package and package.loaded and package.loaded["__CollectorUpgrade"] then
+    return package.loaded["__CollectorUpgrade"]
+  end
+  return _G.__CollectorUpgrade
+end
+
+local function is_lv3()
+  if GameGetFlag ~= nil and GameGetFlag(95006) then
+    return true
+  end
+  local mod = get_mod()
+  return mod ~= nil and mod.isLv3()
+end
+
+function module.sensorCheck(self, collisionArg, arg)
+  if collisionArg.collisionObjID ~= PlayerGetObject() then
+    return
+  end
+
+  local lv3 = is_lv3()
+  local itemList = GimmickGetInventoryItem(arg.status)
+
+  if not lv3 and #itemList == 0 then
+    MapObjectSetStatusValue(arg.status, "open", 0)
+    return
+  end
+
+  while Collision2DIsTargetHit(collisionArg.selfObjID, 0, PlayerGetObject()) do
+    if lv3 then
+      if PlayerIsInteractionCommandByCollision(CMD_INTERACTION_TAKEOUT, PLAYER_INTERACTION_ANGLE_RANGE, collisionArg) then
+        CaptureBackScreenShot()
+        local taskID = TaskCreate("CTask_Menu_Chest", { status = arg.status })
+        TaskSetNextState_Push(TaskGetManager(), taskID)
+        BaseEndWait(taskID)
+
+        local afterList = GimmickGetInventoryItem(arg.status)
+        if #afterList < 30 then
+          MapObjectSetStatusValue(arg.status, "stop", 0)
+        else
+          MapObjectSetStatusValue(arg.status, "stop", 1)
+        end
+
+        local angleCode = MapObjectGet8AngleCode(arg.status)
+        if #afterList == 0 then
+          GimmickDeleteInventoryUI(arg.status)
+          AnimeSetSeq(arg.parts.main, self.SEQ_NORMAL + angleCode)
+        else
+          AnimeSetSeq(arg.parts.main, self.SEQ_COLLECTED + angleCode)
+        end
+        break
+      end
+    else
+      if PlayerIsInteractionCommandByCollision(CMD_INTERACTION_TAKEOUT, PLAYER_INTERACTION_ANGLE_RANGE, collisionArg) then
+        GimmickDropInventoryItem(arg.mapInfo, arg.status, ZERO_VEC)
+        MapObjectSetStatusValue(arg.status, "stop", 0)
+        GimmickDeleteInventoryUI(arg.status)
+        GimmickClearInventoryItem(arg.status)
+        local angleCode = MapObjectGet8AngleCode(arg.status)
+        AnimeSetSeq(arg.parts.main, self.SEQ_NORMAL + angleCode)
+        break
+      end
+    end
+    yield()
+  end
+
+  MapObjectSetStatusValue(arg.status, "open", 0)
+end
+
+function module.sensorCheckEnd(self, collisionArg, arg)
+  if collisionArg.collisionObjID ~= PlayerGetObject() then
+    return
+  end
+  local itemList = GimmickGetInventoryItem(arg.status)
+  if #itemList ~= 0 then
+    GimmickDeleteInventoryUI(arg.status)
+  end
+end
+
+function module.destroy(self, destroyArg, arg)
+  GimmickDropInventoryItem(arg.mapInfo, arg.status, destroyArg.popVec)
+  return true
+end
+
+function module.dailyUpdate(self, arg)
+  local stop = MapObjectGetStatusValue(arg.status, "stop")
+  local itemList = GimmickGetInventoryItem(arg.status)
+  if is_lv3() then
+    if #itemList >= 30 then
+      if stop == 0 then
+        MapObjectSetStatusValue(arg.status, "stop", 1)
+      end
+    else
+      if stop ~= 0 then
+        MapObjectSetStatusValue(arg.status, "stop", 0)
+      end
+    end
+  else
+    if #itemList > 0 and stop == 0 then
+      MapObjectSetStatusValue(arg.status, "stop", 1)
+    end
+  end
+end
+
+function module.main(self, arg)
+  Collision2DAddContactBeginEvent(arg.parts.sensor, 0, self.MODULE_NAME, "sensorCheck", { arg })
+  local angleCode = MapObjectGet8AngleCode(arg.status)
+  local itemList = GimmickGetInventoryItem(arg.status)
+  if #itemList > 0 then
+    GimmickDeleteInventoryUI(arg.status)
+    UI = GimmickCreateInventoryUI(arg.objID, arg.status, Vector3Make(0, -50, 0))
+    AnimeSetSeq(arg.parts.main, self.SEQ_COLLECTED + angleCode)
+  else
+    AnimeSetSeq(arg.parts.main, self.SEQ_NORMAL + angleCode)
+  end
+end
+
+return module
