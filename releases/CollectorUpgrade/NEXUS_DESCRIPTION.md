@@ -1,6 +1,6 @@
 # Livestock Collector Upgrade (CollectorUpgrade v1.0.0)
 
-Upgrades the vanilla **Livestock Collector** in *Village in the Shade* (v1.32) from a 1-day single-drop machine into a 30-slot automated storage chest.
+Upgrades the vanilla **Livestock Collector** in *Village in the Shade* (v1.33) from a 1-day single-drop machine into a 30-slot automated storage chest.
 
 ## Features
 - **30-Slot Chest Capacity**: Patches the Livestock Collector (`203000000`) to hold up to 30 slots of livestock products.
@@ -20,7 +20,7 @@ Upgrades the vanilla **Livestock Collector** in *Village in the Shade* (v1.32) f
 
 # 畜产品回收机升级（CollectorUpgrade v1.0.0）
 
-为《ほの暮しの庭 / Village in the Shade》（v1.32）的**畜产品回收机**提供容量与机制升级，将其从只能回收 1 天产物的机器升级为 30 格自动化收纳箱。
+为《ほの暮しの庭 / Village in the Shade》（v1.33）的**畜产品回收机**提供容量与机制升级，将其从只能回收 1 天产物的机器升级为 30 格自动化收纳箱。
 
 ## 核心功能
 - **30 格箱子容量**：通过 Canopy 补丁将畜产品回收机（`203000000`）的存储上限扩展至 30 格。
@@ -35,3 +35,46 @@ Upgrades the vanilla **Livestock Collector** in *Village in the Shade* (v1.32) f
 
 ## 存档安全
 - 模组标志位与道具均保存在 Canopy 隔离目录（`mods\CanopyData\`）中，不会修改或污染原版存档，可随时安全卸载。
+
+## v1.33 compatibility
+
+This mod is declarative (`canopy.ini` + a Lua script + one `.lub` override) and
+contains no hard-coded game addresses. Its dependencies were verified against
+v1.33 (`Build 0x6B11CD0B`):
+
+- `data/script/gimmick_collection_machine.lub` — **byte-identical** between v1.32
+  and v1.33 (2,335 bytes, same SHA-256). The override therefore still applies
+  cleanly.
+- Gimmick id `203000000` still exists in `gimmick.dat`; `icon.dat` is
+  **byte-identical**, so icon `1342` is unchanged.
+- `storesales.dat` and `gameflag.dat` are **byte-identical**.
+- All 20 engine functions the override calls (`GimmickGetInventoryItem`,
+  `GimmickCreateInventoryUI`, `TaskCreate`, `Collision2DIsTargetHit`, ...) are
+  still present in the v1.33 `village.exe`, and `CTask_Menu_Chest` still exists.
+
+Note: `item.dat` did change in v1.33 (+8 bytes). The record count (3,078) and
+record size (536) are unchanged and the row table still resolves by id, so
+Canopy's `[patch.<table>.<id>]` and `[item.*]`/`[sale.*]` lookups are unaffected;
+`canopy validate --game <v1.33 folder>` reports `0 errors, 0 warnings`.
+No address changes were needed.
+
+---
+
+## 1.33 兼容性
+
+本模组是声明式的（`canopy.ini` + Lua 脚本 + 一个 `.lub` 覆盖文件），不含任何硬编码
+游戏地址。其依赖项已针对 v1.33（`Build 0x6B11CD0B`）核实：
+
+- `data/script/gimmick_collection_machine.lub` — v1.32 与 v1.33 **字节完全一致**
+  （2,335 字节，SHA-256 相同），覆盖文件可继续正常生效。
+- Gimmick ID `203000000` 仍存在于 `gimmick.dat`；`icon.dat` **字节完全一致**，
+  图标 `1342` 未变。
+- `storesales.dat` 与 `gameflag.dat` **字节完全一致**。
+- 覆盖脚本调用的 20 个引擎函数（`GimmickGetInventoryItem`、
+  `GimmickCreateInventoryUI`、`TaskCreate`、`Collision2DIsTargetHit` 等）
+  在 1.33 `village.exe` 中仍全部存在，`CTask_Menu_Chest` 也存在。
+
+注意：1.33 的 `item.dat` 确有变化（+8 字节），但记录数（3,078）与记录大小（536）
+未变，记录仍按 ID 解析，因此 Canopy 的 `[patch.<table>.<id>]` 与
+`[item.*]`/`[sale.*]` 查找不受影响；`canopy validate --game <1.33 目录>` 结果为
+`0 errors, 0 warnings`。本模组无需地址改动。

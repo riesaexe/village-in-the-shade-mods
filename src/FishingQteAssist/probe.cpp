@@ -9,8 +9,8 @@
 namespace {
 #include "compat_reference.inc"
 #include "cast_reference.inc"
-constexpr uintptr_t kUpdate = 0x3a8fd0;
-constexpr uintptr_t kVtable = 0xe6abf8;
+constexpr uintptr_t kUpdate = 0x3a8c10;
+constexpr uintptr_t kVtable = 0xe6acb0;
 const CanopyApi* api;
 CanopyMod mod;
 uintptr_t vtable, base;
@@ -23,8 +23,8 @@ BiteWait biteWait;
 const void* timeoutRod;
 ULONGLONG timeoutUntil;
 bool retryDue;
-constexpr uintptr_t kRodUpdate = 0x21cfc0, kRodVtable = 0xe56690;
-constexpr uintptr_t kReelCall = 0x21d91c;
+constexpr uintptr_t kRodUpdate = 0x21cc00, kRodVtable = 0xe564d0;
+constexpr uintptr_t kReelCall = 0x21d55c;
 void* originalRod;
 thread_local const unsigned char* activeRod;
 void* originalInput;
@@ -81,7 +81,7 @@ void* CastQuery(void* input, unsigned action, unsigned char* args) {
     using Query = void* (*)(void*, unsigned, unsigned char*);
     const auto caller = reinterpret_cast<uintptr_t>(_ReturnAddress());
     auto* data = static_cast<unsigned char*>(reinterpret_cast<Query>(originalCastQuery)(input, action, args));
-    if (caller != base + 0x25a6b1 || action != 0x496 || !castUntil) return data;
+    if (caller != base + 0x25a2f1 || action != 0x496 || !castUntil) return data;
     const auto now = GetTickCount64();
     if (now > castUntil || !api->GetSetting(autoCast, 0) || !api->GameFocused()) {
         castUntil = 0;
@@ -129,7 +129,7 @@ bool AssistInput(void* input, unsigned action, void* context) {
     const bool pressed = reinterpret_cast<Query>(originalInput)(input, action, context);
     // Cancel only through the native waiting-phase action. Manual cancel is
     // not a retry request, and a pending bite/transition wins over the timer.
-    if (activeRod && caller == base + 0x21d3a4 && action == 0x497 &&
+    if (activeRod && caller == base + 0x21cfe4 && action == 0x497 &&
         Read<const void*>(activeRod, 0x240) == input) {
         if (pressed) {
             biteWait.spent = true;
@@ -155,7 +155,7 @@ bool AssistInput(void* input, unsigned action, void* context) {
         return true;  // The native branch transitions to phase 3.
     }
     const auto* p = active;
-    if (pressed || !p || caller != base + 0x3a90ba || action != 0x55a ||
+    if (pressed || !p || caller != base + 0x3a8cfa || action != 0x55a ||
         !api->GetSetting(enabled, 0) || !api->GameFocused() || Read<unsigned char>(p, 0x248))
         return pressed;
 
@@ -174,7 +174,7 @@ bool AssistInput(void* input, unsigned action, void* context) {
     if (!promptState || !animationState || Read<unsigned>(promptState, 0x568) != 0x3f2)
         return false;
     using Clock = float (*)(const void*);
-    const float t = reinterpret_cast<Clock>(base + 0x779700)(animationState);
+    const float t = reinterpret_cast<Clock>(base + 0x779350)(animationState);
     const float target = Read<float>(note, 0);
     const float halfWidth = Read<float>(p, 0x224);
     if (!(halfWidth > 0 && std::isfinite(t) && std::isfinite(target) &&
@@ -228,10 +228,10 @@ bool ObserveRod(void* self, const void* info) {
     retryDue = priorDue;
     return result;
 }
-// Catch roll (0x21F6C0): at 0x21FC43 each candidate's weight (r15d) is added to
+// Catch roll (0x21F300): at 0x21F883 each candidate's weight (r15d) is added to
 // the running total and rows with weight <= 0 are skipped. rbx -> fish.dat
 // record, whose +0x10 is the kind (0 = trash). The stub zeroes trash weight.
-constexpr uintptr_t kRollSite = 0x21fc22, kRollPatch = 0x21fc43;
+constexpr uintptr_t kRollSite = 0x21f862, kRollPatch = 0x21f883;
 constexpr unsigned char kRollBytes[] = {
     0x48, 0x8b, 0x03, 0x83, 0x78, 0x10, 0x02, 0x75, 0x18, 0xb8, 0x03, 0xb5, 0x7e, 0xa5,
     0xf7, 0xee, 0x44, 0x8d, 0x3c, 0x16, 0x41, 0xc1, 0xff, 0x06, 0x41, 0x8b, 0xc7, 0xc1,
@@ -341,9 +341,9 @@ extern "C" __declspec(dllexport) bool CanopyModInit(const CanopyApi* a) {
     const auto* pe = reinterpret_cast<const IMAGE_NT_HEADERS64*>(image + dos->e_lfanew);
     if (pe->Signature != IMAGE_NT_SIGNATURE || pe->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC)
         return false;
-    const bool inputOK = MatchCode(pe, 0x820980, kInputBytes);
+    const bool inputOK = MatchCode(pe, 0x8205d0, kInputBytes);
     const bool qteOK = inputOK && MatchCode(pe, kUpdate, kQteBytes) &&
-        MatchCode(pe, 0x779700, kClockBytes) && MatchCode(pe, 0x3a72a0, kQteCtorBytes) &&
+        MatchCode(pe, 0x779350, kClockBytes) && MatchCode(pe, 0x3a6ee0, kQteCtorBytes) &&
         IsType(pe, kVtable, ".?AVCTask_Menu_Fishing@@");
     const bool reelOK = inputOK && MatchCode(pe, kRodUpdate, kRodBytes) &&
         IsType(pe, kRodVtable, ".?AVCState_Player_FishingRod@@");
@@ -360,7 +360,7 @@ extern "C" __declspec(dllexport) bool CanopyModInit(const CanopyApi* a) {
     vtable = base + kVtable;
     const bool qteHook = qteOK && api->CreateHook(mod, reinterpret_cast<void*>(base + kUpdate),
                          reinterpret_cast<void*>(&Observe), &original);
-    if (!api->CreateHook(mod, reinterpret_cast<void*>(base + 0x820980),
+    if (!api->CreateHook(mod, reinterpret_cast<void*>(base + 0x8205d0),
                          reinterpret_cast<void*>(&AssistInput), &originalInput)) {
         api->Log(mod, "Input query hook could not be registered; observation only.");
         return true;
@@ -379,9 +379,9 @@ extern "C" __declspec(dllexport) bool CanopyModInit(const CanopyApi* a) {
         api->Log(mod, "Auto Reel unavailable: fishing rod hooks did not match.");
     }
     if (qteHook && autoReel >= 0 && CANOPY_HAS(api, PlayerInField) && CANOPY_HAS(api, OnFrame) &&
-        MatchCode(pe, 0x2585b0, kCastDispatchBytes) && MatchCode(pe, 0x820ae0, kCastQueryBytes) &&
-        MatchCode(pe, 0x21fe80, kCastCheckBytes) && api->OnFrame(mod, &CheckCastFrame, nullptr) &&
-        api->CreateHook(mod, reinterpret_cast<void*>(base + 0x820ae0),
+        MatchCode(pe, 0x2581f0, kCastDispatchBytes) && MatchCode(pe, 0x820730, kCastQueryBytes) &&
+        MatchCode(pe, 0x21fac0, kCastCheckBytes) && api->OnFrame(mod, &CheckCastFrame, nullptr) &&
+        api->CreateHook(mod, reinterpret_cast<void*>(base + 0x820730),
                         reinterpret_cast<void*>(&CastQuery), &originalCastQuery)) {
         static const CanopyText cast{nullptr, "Auto Recast", nullptr, nullptr, nullptr, nullptr,
                                       u8"钓获后自动续抛"};

@@ -1,6 +1,6 @@
 {
   "name": "MineStairsMarker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Bubble",
   "description": "Marks the exact rock hiding the next-floor stairs in the mine.",
   "entry": "MineStairsMarker.dll"

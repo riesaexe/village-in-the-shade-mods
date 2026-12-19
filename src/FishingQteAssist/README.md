@@ -1,6 +1,6 @@
 # Fishing QTE Assist (FishingQteProbe.dll)
 
-Canopy C++ mod for *Village in the Shade* (Build `0x6AFE5774`).
+Canopy C++ mod for *Village in the Shade* (Build `0x6B11CD0B`).
 
 ## Build
 
@@ -12,9 +12,9 @@ Install it to `<game>\mods\FishingQteProbe.dll`.
 
 ## Features (all off by default)
 
-- Auto Fishing QTE — hooks `CTask_Menu_Fishing` update (RVA `0x3A8FD0`).
-- Auto Reel on Bite / Auto Recast — hooks `CState_Player_FishingRod` update (RVA `0x21CFC0`) and input queries.
-- No Trash Catches — patches the catch roll (RVA `0x21F6C0`, site `0x21FC43`) so fish.dat kind 0 (trash) gets weight 0.
+- Auto Fishing QTE — hooks `CTask_Menu_Fishing` update (RVA `0x3A8C10`).
+- Auto Reel on Bite / Auto Recast — hooks `CState_Player_FishingRod` update (RVA `0x21CC00`) and input queries.
+- No Trash Catches — patches the catch roll (RVA `0x21F300`, site `0x21F883`) so fish.dat kind 0 (trash) gets weight 0.
 
 Each feature verifies the game bytes it depends on (`compat_reference.inc`, `cast_reference.inc`) before installing.
 
@@ -22,7 +22,7 @@ Each feature verifies the game bytes it depends on (`compat_reference.inc`, `cas
 
 # 自动钓鱼 QTE（FishingQteProbe.dll）
 
-适用于《Village in the Shade》（Build `0x6AFE5774`）的 Canopy C++ 模组。
+适用于《Village in the Shade》（Build `0x6B11CD0B`）的 Canopy C++ 模组。
 
 ## 构建
 
@@ -33,8 +33,8 @@ Each feature verifies the game bytes it depends on (`compat_reference.inc`, `cas
 
 ## 功能（全部默认关闭）
 
-- 自动完成钓鱼 QTE：Hook `CTask_Menu_Fishing` 更新函数（RVA `0x3A8FD0`）。
-- 咬钩自动收竿 / 钓获后自动续抛：Hook `CState_Player_FishingRod` 更新函数（RVA `0x21CFC0`）及输入查询。
-- 不钓起垃圾：修补钓获抽取（RVA `0x21F6C0`，补丁点 `0x21FC43`），使 fish.dat 中 kind 0（垃圾）的权重为 0。
+- 自动完成钓鱼 QTE：Hook `CTask_Menu_Fishing` 更新函数（RVA `0x3A8C10`）。
+- 咬钩自动收竿 / 钓获后自动续抛：Hook `CState_Player_FishingRod` 更新函数（RVA `0x21CC00`）及输入查询。
+- 不钓起垃圾：修补钓获抽取（RVA `0x21F300`，补丁点 `0x21F883`），使 fish.dat 中 kind 0（垃圾）的权重为 0。
 
 每个功能安装前都会核对其依赖的游戏代码（`compat_reference.inc`、`cast_reference.inc`）。

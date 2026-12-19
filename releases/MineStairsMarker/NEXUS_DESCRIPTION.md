@@ -5,8 +5,8 @@
 
 ## Requirements
 
-- **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)** (Required for *Village in the Shade* **v1.32 / Build 0x6AFE5774**).
-- *Note*: If the original Canopy loader is updated for v1.32+ in the future, this mod will also work with it.
+- **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)** (Required for *Village in the Shade* **v1.33 / Build 0x6B11CD0B**).
+- *Note*: If the original Canopy loader is updated for v1.33+ in the future, this mod will also work with it.
 
 ## Features & Highlights
 
@@ -19,18 +19,18 @@
 ## Installation
 
 1. First, install **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)** (`dinput8.dll` into your game root directory).
-2. Download **Mine Stairs Marker** (`MineStairsMarker-v1.0.0.zip`).
+2. Download **Mine Stairs Marker** (`MineStairsMarker-v1.0.1.zip`).
 3. Extract the `mods\` folder into your *Village in the Shade* root directory (the same folder as `village.exe`).
 4. Launch the game and enter the mine—the stairs rock on each floor will be tinted bright red.
 
 ## Compatibility & Feedback
 
-- **Game Version**: Tested on and targets *Village in the Shade* **v1.32 (`Build 0x6AFE5774`)**.
+- **Game Version**: Tested on and targets *Village in the Shade* **v1.33 (`Build 0x6B11CD0B`)**.
 - **Bug Reports**: If you encounter any issues, please report them and attach `Canopy.log` from your game root folder.
 
 ## Changelog
 
-- **v1.0.0**
+- **v1.0.1**
   - Initial release: native red rock tinting for normal rocks hiding the next-floor mine stairs, guaranteed stairs spawn on target rock, and Mod Settings toggle.
 
 ---
@@ -42,7 +42,7 @@
 
 ## 前置依赖
 
-- **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)**（适配《Village in the Shade》**v1.32 / Build 0x6AFE5774** 的必需前置加载器）。
+- **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)**（适配《Village in the Shade》**v1.33 / Build 0x6B11CD0B** 的必需前置加载器）。
 - *注*：若后续原版 Canopy 恢复更新并适配新版，本模组同样可以直接兼容。
 
 ## 功能与特点
@@ -56,16 +56,16 @@
 ## 安装方法
 
 1. 首先安装前置加载器 **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)**（将 `dinput8.dll` 放入游戏根目录）。
-2. 下载 **Mine Stairs Marker**（`MineStairsMarker-v1.0.0.zip`）。
+2. 下载 **Mine Stairs Marker**（`MineStairsMarker-v1.0.1.zip`）。
 3. 将压缩包内的 `mods\` 文件夹解压到《Village in the Shade》游戏根目录（`village.exe` 所在文件夹）。
 4. 启动游戏进入矿洞即可生效，每层藏有入口的石头会自动变红。
 
 ## 版本适配与问题反馈
 
-- **版本适配说明**：本模组已在《Village in the Shade》**v1.32（`Build 0x6AFE5774`）** 上实测通过。
+- **版本适配说明**：本模组已在《Village in the Shade》**v1.33（`Build 0x6B11CD0B`）** 上实测通过。
 - **问题反馈**：如在使用中遇到任何异常，欢迎附带游戏根目录下的 `Canopy.log` 进行反馈。
 
 ## 更新日志
 
-- **v1.0.0**
+- **v1.0.1**
   - 首次发布：支持原生引擎将每层隐藏下一层入口的普通石头染红、敲碎必出入口，并提供模组设置开关。

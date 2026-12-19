@@ -9,11 +9,11 @@
 ## Requirements / 前置依赖
 
 - **English**:
-  - **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)** (Required for *Village in the Shade* **v1.32 / Build 0x6AFE5774**).
-  - *Note*: If the original Canopy loader is updated for v1.32+ in the future, this mod will also work with it.
+  - **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)** (Required for *Village in the Shade* **v1.33 / Build 0x6B11CD0B**).
+  - *Note*: If the original Canopy loader is updated for v1.33+ in the future, this mod will also work with it.
 
 - **简体中文**:
-  - **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)**（适配《Village in the Shade》**v1.32 / Build 0x6AFE5774** 的必需前置加载器）。
+  - **[Bubble Canopy](https://www.nexusmods.com/villageintheshade/mods/14)**（适配《Village in the Shade》**v1.33 / Build 0x6B11CD0B** 的必需前置加载器）。
   - *注*：若后续原版 Canopy 恢复更新并适配新版，本模组同样可以直接兼容。
 
 ---
@@ -77,11 +77,11 @@
 ## Compatibility & Feedback / 版本适配与问题反馈
 
 - **English**:
-  - **Game Version**: This mod has only been tested on—and primarily targets—the latest *Village in the Shade* **v1.32 (`Build 0x6AFE5774`)** as of release. Compatibility with older or future game versions cannot be guaranteed.
+  - **Game Version**: This mod has only been tested on—and primarily targets—the latest *Village in the Shade* **v1.33 (`Build 0x6B11CD0B`)** as of release. Compatibility with older or future game versions cannot be guaranteed.
   - **Known Complexity & Bug Reports**: Because expanding the backpack relies on hooking multiple internal UI, HUD, and save-data routines, unexpected edge cases may still occur despite extensive testing. If you run into any bugs or crashes, please report them (attaching `Canopy.log` from your game root folder helps a lot) so I can fix them and keep improving this mod!
 
 - **简体中文**:
-  - **版本适配说明**：本模组目前**仅在截至发布的最新游戏版本 v1.32（`Build 0x6AFE5774`）上完成实测并作为首要适配目标**，无法确保在其他旧版或后续新版本游戏中正常工作。
+  - **版本适配说明**：本模组目前**仅在截至发布的最新游戏版本 v1.33（`Build 0x6B11CD0B`）上完成实测并作为首要适配目标**，无法确保在其他旧版或后续新版本游戏中正常工作。
   - **问题反馈**：由于背包扩展涉及多项游戏底层 UI、HUD 及存档逻辑的挂接与改造，实现较为复杂，个人虽已进行了大量测试，但仍无法完全保证不会出现其他边缘问题。如在使用中遇到任何异常或闪退，欢迎及时向我反馈（反馈时如能附带游戏根目录下的 `Canopy.log` 将非常有帮助），帮助我将这个模组做得更好！
 
 ---

@@ -8,13 +8,31 @@
 
 namespace {
 
-constexpr uintptr_t kRevertThresholdRva = 0x2BF2CF;
+constexpr uintptr_t kRevertThresholdRva = 0x2BEF0F;
 constexpr uint8_t kRevertThresholdOrig[3] = {0x83, 0xF8, 0x32};  // cmp eax, 50
 constexpr uint8_t kRevertThresholds[4] = {0, 50, 30, 15};
 
-constexpr uintptr_t kNoWeedsOnFarmlandRva = 0x2C1F5D;
+constexpr uintptr_t kNoWeedsOnFarmlandRva = 0x2C1B9D;
 constexpr uint8_t kNoWeedsOnFarmlandOrig[2] = {0x75, 0x38};
 constexpr uint8_t kNoWeedsOnFarmlandPatched[2] = {0x90, 0x90};
+
+constexpr uintptr_t kNoWeedSpreadOnFarmlandRva = 0x2C0F97;
+constexpr uint8_t kNoWeedSpreadOnFarmlandOrig[33] = {
+    0x49, 0x8B, 0x06, 0x48, 0x8B, 0x90, 0xD8, 0x00, 0x00, 0x00, 0x48,
+    0x8B, 0x4A, 0x30, 0x4C, 0x8B, 0xC6, 0x48, 0x8B, 0x89, 0x60, 0x05,
+    0x00, 0x00, 0xE8, 0x7C, 0x02, 0xE6, 0xFF, 0xBA, 0x64, 0xEA, 0x00,
+};
+constexpr uint8_t kNoWeedSpreadOnFarmlandPatched[33] = {
+    0xB8, 0xFF, 0xFF, 0xFF, 0xFF,        // mov eax, -1
+    0xF0, 0x0F, 0xC1, 0x43, 0x08,        // lock xadd dword ptr [rbx + 8], eax
+    0x83, 0xF8, 0x01,                    // cmp eax, 1
+    0x75, 0x0D,                          // jne 0x2C0FB3
+    0x48, 0x8B, 0x03,                    // mov rax, qword ptr [rbx]
+    0xBA, 0x01, 0x00, 0x00, 0x00,        // mov edx, 1
+    0x48, 0x89, 0xD9,                    // mov rcx, rbx
+    0xFF, 0x10,                          // call qword ptr [rax]
+    0xE9, 0x83, 0x01, 0x00, 0x00,        // jmp 0x2C113B
+};
 
 const CanopyApi* g_api = nullptr;
 CanopyMod g_mod = CANOPY_NO_MOD;
@@ -152,10 +170,20 @@ void SyncPatches(bool force_log) {
     const bool want_no_weeds = g_api->GetSetting(g_no_weeds_setting, 1) != 0;
     if (want_no_weeds != g_no_weeds_active) {
         const uint8_t* bytes = want_no_weeds ? kNoWeedsOnFarmlandPatched : kNoWeedsOnFarmlandOrig;
+        const uint8_t* spread_bytes =
+            want_no_weeds ? kNoWeedSpreadOnFarmlandPatched : kNoWeedSpreadOnFarmlandOrig;
         if (WritePatchBytes(kNoWeedsOnFarmlandRva, bytes, sizeof(kNoWeedsOnFarmlandOrig))) {
-            g_no_weeds_active = want_no_weeds;
-            if (force_log || g_api->Log) {
-                g_api->Log(g_mod, want_no_weeds ? "No Weeds on Farmland: ON" : "No Weeds on Farmland: OFF");
+            if (WritePatchBytes(
+                    kNoWeedSpreadOnFarmlandRva, spread_bytes, sizeof(kNoWeedSpreadOnFarmlandOrig))) {
+                g_no_weeds_active = want_no_weeds;
+                if (force_log || g_api->Log) {
+                    g_api->Log(
+                        g_mod, want_no_weeds ? "No Weeds on Farmland: ON" : "No Weeds on Farmland: OFF");
+                }
+            } else {
+                const uint8_t* rollback =
+                    g_no_weeds_active ? kNoWeedsOnFarmlandPatched : kNoWeedsOnFarmlandOrig;
+                WritePatchBytes(kNoWeedsOnFarmlandRva, rollback, sizeof(kNoWeedsOnFarmlandOrig));
             }
         }
     }
@@ -167,7 +195,7 @@ void OnFrame(void*) {
 
 }  // namespace
 
-CANOPY_MOD_MANIFEST("FarmlandKeeper", "FarmlandKeeper", "Bubble", CANOPY_VERSION(1, 0, 0), 3, NULL, 0);
+CANOPY_MOD_MANIFEST("FarmlandKeeper", "FarmlandKeeper", "Bubble", CANOPY_VERSION(1, 0, 1), 3, NULL, 0);
 
 CANOPY_MOD_EXPORT bool CanopyModInit(const CanopyApi* api) {
     if (!api || api->version < CANOPY_API_VERSION || api->size < sizeof(CanopyApi)) {
@@ -182,7 +210,9 @@ CANOPY_MOD_EXPORT bool CanopyModInit(const CanopyApi* api) {
     }
 
     if (!VerifyOrigBytes(kRevertThresholdRva, kRevertThresholdOrig, sizeof(kRevertThresholdOrig)) ||
-        !VerifyOrigBytes(kNoWeedsOnFarmlandRva, kNoWeedsOnFarmlandOrig, sizeof(kNoWeedsOnFarmlandOrig))) {
+        !VerifyOrigBytes(kNoWeedsOnFarmlandRva, kNoWeedsOnFarmlandOrig, sizeof(kNoWeedsOnFarmlandOrig)) ||
+        !VerifyOrigBytes(
+            kNoWeedSpreadOnFarmlandRva, kNoWeedSpreadOnFarmlandOrig, sizeof(kNoWeedSpreadOnFarmlandOrig))) {
         api->Log(g_mod, "Signature mismatch: unsupported game build, patches disabled.");
         return false;
     }
@@ -214,6 +244,8 @@ CANOPY_MOD_EXPORT void CanopyModShutdown() {
     }
     if (g_no_weeds_active) {
         WritePatchBytes(kNoWeedsOnFarmlandRva, kNoWeedsOnFarmlandOrig, sizeof(kNoWeedsOnFarmlandOrig));
+        WritePatchBytes(
+            kNoWeedSpreadOnFarmlandRva, kNoWeedSpreadOnFarmlandOrig, sizeof(kNoWeedSpreadOnFarmlandOrig));
         g_no_weeds_active = false;
     }
 }

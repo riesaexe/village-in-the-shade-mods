@@ -18,11 +18,11 @@
 
 namespace {
 
-// Verified RVAs for Village in the Shade v1.32 (Build 0x6AFE5774)
-constexpr uintptr_t RVA_G_GAME_MANAGER       = 0x11210A0;
-constexpr uintptr_t RVA_FN_GIMMICK_GET_DATA_ID = 0x108190;
-constexpr uintptr_t RVA_FN_POP_GIMMICK       = 0x0348590;
-constexpr uintptr_t RVA_FN_CHEST_SET_GIMMICK = 0x036D270;
+// Verified RVAs for Village in the Shade v1.33 (Build 0x6B11CD0B)
+constexpr uintptr_t RVA_G_GAME_MANAGER       = 0x1121190;
+constexpr uintptr_t RVA_FN_GIMMICK_GET_DATA_ID = 0x107DD0;
+constexpr uintptr_t RVA_FN_POP_GIMMICK       = 0x03481D0;
+constexpr uintptr_t RVA_FN_CHEST_SET_GIMMICK = 0x036CEB0;
 
 constexpr uint64_t GIMMICK_ID_SHARED_BOX     = 0x1D3AC1F0ULL; // 490390000
 constexpr size_t   MAX_GIMMICK_LIST_NODES    = 100000;
@@ -1139,7 +1139,7 @@ extern "C" __declspec(dllexport) bool CanopyModInit(const CanopyApi* api) {
                             reinterpret_cast<void**>(&g_orig_generic_slot_focus));
         }
 
-        api->CreateHook(g_mod, reinterpret_cast<void*>(g_base + 0x7C6CE0ULL),
+        api->CreateHook(g_mod, reinterpret_cast<void*>(g_base + 0x7C6930ULL),
                         reinterpret_cast<void*>(&Detour_SlotDataCtor),
                         reinterpret_cast<void**>(&g_orig_slot_data_ctor));
 

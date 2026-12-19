@@ -1187,8 +1187,8 @@ void* __fastcall Detour_GenericInvInit(void* ui, void* layout, void* vec, void* 
                                 const uintptr_t base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
                                 using HasChildFn = bool(__fastcall*)(void* obj, int32_t key);
                                 using GetChildFn = void**(__fastcall*)(void* obj, void** outPtr, int32_t key);
-                                auto hasChild = reinterpret_cast<HasChildFn>(base + 0x7D0590);
-                                auto getChild = reinterpret_cast<GetChildFn>(base + 0x7D04C0);
+                                auto hasChild = reinterpret_cast<HasChildFn>(base + 0x7D01E0);
+                                auto getChild = reinterpret_cast<GetChildFn>(base + 0x7D0110);
                                 if (hasChild(ui, 4)) {
                                     void* tmp4 = nullptr;
                                     void** p4 = getChild(ui, &tmp4, 4);
@@ -1645,7 +1645,7 @@ void OnFrame(void*) {
 }  // namespace
 
 CANOPY_MOD_MANIFEST(
-    "ExtraBackpack", "Extra Backpack (6 Rows)", "RiESA", CANOPY_VERSION(1, 3, 2), 4, nullptr, 0
+    "ExtraBackpack", "Extra Backpack (6 Rows)", "RiESA", CANOPY_VERSION(1, 3, 5), 4, nullptr, 0
 );
 
 CANOPY_MOD_EXPORT bool CanopyModInit(const CanopyApi* api) {
@@ -1766,7 +1766,7 @@ CANOPY_MOD_EXPORT bool CanopyModInit(const CanopyApi* api) {
         api->CreateHook(g_Mod, reinterpret_cast<void*>(genericSlotFocusAddr), reinterpret_cast<void*>(&Detour_GenericInvSlotFocus), reinterpret_cast<void**>(&g_OrigGenericInvSlotFocus))) {
         api->Log(g_Mod, "Generic inventory slot-focus hook installed.");
     }
-    const uintptr_t slotDataCtorAddr = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)) + 0x7C6CE0ULL;
+    const uintptr_t slotDataCtorAddr = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)) + 0x7C6930ULL;
     if (api->CreateHook(g_Mod, reinterpret_cast<void*>(slotDataCtorAddr), reinterpret_cast<void*>(&Detour_SlotDataCtor), reinterpret_cast<void**>(&g_OrigSlotDataCtor))) {
         api->Log(g_Mod, "SlotData constructor hook installed.");
     }
@@ -1806,31 +1806,31 @@ CANOPY_MOD_EXPORT bool CanopyModInit(const CanopyApi* api) {
     }
 
     const uintptr_t baseAddr = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
-    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x386720ULL), reinterpret_cast<void*>(&Detour_CanCook), reinterpret_cast<void**>(&g_OrigCanCook))) {
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x386360ULL), reinterpret_cast<void*>(&Detour_CanCook), reinterpret_cast<void**>(&g_OrigCanCook))) {
         api->Log(g_Mod, "Cooking cross-page check hook installed.");
     }
-    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x38CB60ULL), reinterpret_cast<void*>(&Detour_CanCraftTable), reinterpret_cast<void**>(&g_OrigCanCraftTable))) {
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x38C7A0ULL), reinterpret_cast<void*>(&Detour_CanCraftTable), reinterpret_cast<void**>(&g_OrigCanCraftTable))) {
         api->Log(g_Mod, "CraftTable cross-page check hook installed.");
     }
-    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157360ULL), reinterpret_cast<void*>(&Detour_RemoveInventoryItem), reinterpret_cast<void**>(&g_OrigRemoveInventoryItem))) {
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x156FA0ULL), reinterpret_cast<void*>(&Detour_RemoveInventoryItem), reinterpret_cast<void**>(&g_OrigRemoveInventoryItem))) {
         api->Log(g_Mod, "RemoveInventoryItem cross-page hook installed.");
     }
-    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157B20ULL), reinterpret_cast<void*>(&Detour_GetItemCountById), reinterpret_cast<void**>(&g_OrigGetItemCountById))) {
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157760ULL), reinterpret_cast<void*>(&Detour_GetItemCountById), reinterpret_cast<void**>(&g_OrigGetItemCountById))) {
         api->Log(g_Mod, "GetItemCountById cross-page hook installed.");
     }
-    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157C50ULL), reinterpret_cast<void*>(&Detour_GetItemCountByTag), reinterpret_cast<void**>(&g_OrigGetItemCountByTag))) {
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157890ULL), reinterpret_cast<void*>(&Detour_GetItemCountByTag), reinterpret_cast<void**>(&g_OrigGetItemCountByTag))) {
         api->Log(g_Mod, "GetItemCountByTag cross-page hook installed.");
     }
-    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x158060ULL), reinterpret_cast<void*>(&Detour_CanAddInventoryItem), reinterpret_cast<void**>(&g_OrigCanAddInventoryItem))) {
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157CA0ULL), reinterpret_cast<void*>(&Detour_CanAddInventoryItem), reinterpret_cast<void**>(&g_OrigCanAddInventoryItem))) {
         api->Log(g_Mod, "CanAddInventoryItem cross-page hook installed.");
     }
-    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157970ULL), reinterpret_cast<void*>(&Detour_FindItemByCategory), reinterpret_cast<void**>(&g_OrigFindItemByCategory))) {
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x1575B0ULL), reinterpret_cast<void*>(&Detour_FindItemByCategory), reinterpret_cast<void**>(&g_OrigFindItemByCategory))) {
         api->Log(g_Mod, "FindItemByCategory cross-page hook installed.");
     }
-    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157F60ULL), reinterpret_cast<void*>(&Detour_FindToolByType), reinterpret_cast<void**>(&g_OrigFindToolByType))) {
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x157BA0ULL), reinterpret_cast<void*>(&Detour_FindToolByType), reinterpret_cast<void**>(&g_OrigFindToolByType))) {
         api->Log(g_Mod, "FindToolByType cross-page hook installed.");
     }
-    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x3583D0ULL), reinterpret_cast<void*>(&Detour_BundleUpdateSelectable), reinterpret_cast<void**>(&g_OrigBundleUpdateSelectable))) {
+    if (api->CreateHook(g_Mod, reinterpret_cast<void*>(baseAddr + 0x358010ULL), reinterpret_cast<void*>(&Detour_BundleUpdateSelectable), reinterpret_cast<void**>(&g_OrigBundleUpdateSelectable))) {
         api->Log(g_Mod, "BundleUpdateSelectable hook installed.");
     }
 

@@ -14,13 +14,13 @@
 
 namespace {
 
-// Verified RVAs for Village in the Shade v1.32 (Build 0x6AFE5774)
-constexpr uintptr_t RVA_G_GAME_MANAGER      = 0x11210A0;
-constexpr uintptr_t RVA_FN_ROCK_BREAK_A     = 0x01AD1F0;
-constexpr uintptr_t RVA_FN_ROCK_BREAK_B     = 0x01AE2E0;
-constexpr uintptr_t RVA_MAPDRAW_VT_ACTIVATE = 0xE510D8 + 13 * 8; // CCom_MapDrawResource::OnActivate
-constexpr uintptr_t RVA_RENDER_VT_ACTIVATE  = 0xE9AEF8 + 13 * 8; // Ngf::CCom_Render::OnActivate
-constexpr uintptr_t RVA_FN_SET_COLOR_DIRTY  = 0x761730;          // void(__fastcall*)(void* obj)
+// Verified RVAs for Village in the Shade v1.33 (Build 0x6B11CD0B)
+constexpr uintptr_t RVA_G_GAME_MANAGER      = 0x1121190;
+constexpr uintptr_t RVA_FN_ROCK_BREAK_A     = 0x01ACE30;
+constexpr uintptr_t RVA_FN_ROCK_BREAK_B     = 0x01ADF20;
+constexpr uintptr_t RVA_MAPDRAW_VT_ACTIVATE = 0xE51008 + 13 * 8; // CCom_MapDrawResource::OnActivate
+constexpr uintptr_t RVA_RENDER_VT_ACTIVATE  = 0xE9A5C0 + 13 * 8; // Ngf::CCom_Render::OnActivate
+constexpr uintptr_t RVA_FN_SET_COLOR_DIRTY  = 0x761380;          // void(__fastcall*)(void* obj)
 
 constexpr float TILE_SIZE = 45.0f;
 
